@@ -7,11 +7,9 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: Arial, sans-serif; background: #f5f6fa; color: #1a1a2e; font-size: 13px; }
-
   .header { background: #1a2744; color: #fff; padding: 16px 24px; }
   .header h1 { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
   .header p { font-size: 12px; opacity: 0.7; }
-
   .toolbar { background: #fff; border-bottom: 1px solid #e0e3ea; padding: 10px 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
   .toolbar label { font-size: 12px; color: #555; }
   .toolbar select { font-size: 13px; padding: 5px 10px; border: 1px solid #ccc; border-radius: 6px; background: #fff; cursor: pointer; }
@@ -20,7 +18,6 @@
   .sync-dot.syncing { background: #f0a500; }
   .sync-dot.ok { background: #1D9E75; }
   .sync-dot.err { background: #e24b4a; }
-
   .summary { background: #fff; padding: 10px 24px; border-bottom: 1px solid #e0e3ea; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
   .stat { text-align: center; min-width: 64px; }
   .stat-val { font-size: 20px; font-weight: 700; color: #1a2744; }
@@ -30,37 +27,25 @@
   .badge-ok { background: #e1f5ee; color: #0f6e56; }
   .badge-warn { background: #fdf3e3; color: #854f0b; }
   .badge-danger { background: #fcebeb; color: #a32d2d; }
-
   .table-wrap { overflow-x: auto; padding: 0 24px 40px; }
   table { width: 100%; border-collapse: collapse; margin-top: 16px; min-width: 700px; }
-
   .day-header td { background: #1a2744; color: #fff; font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; padding: 8px 10px; }
   .day-header.day2 td { background: #0f6e56; }
-
   thead th { background: #f0f2f8; font-size: 11px; font-weight: 700; color: #444; text-align: center; padding: 7px 6px; border: 1px solid #dde0ea; position: sticky; top: 0; z-index: 1; }
   thead th:nth-child(1) { text-align: left; width: 68px; }
   thead th:nth-child(2) { text-align: left; width: 260px; }
-
   tbody tr { border-bottom: 1px solid #eef0f5; }
   tbody tr:hover td { background: #f7f8fc; }
-
   td { padding: 8px 10px; border: 1px solid #eef0f5; vertical-align: top; }
   .time-cell { font-size: 11px; color: #888; white-space: nowrap; vertical-align: middle; }
   .topic-cell { vertical-align: top; }
   .topic-title { font-weight: 600; font-size: 13px; color: #1a2744; line-height: 1.4; }
   .topic-sub { font-size: 11px; color: #777; margin-top: 3px; line-height: 1.4; }
-
   .skip-row td { background: #f8f8f8; }
   .skip-row .time-cell { color: #aaa; }
   .skip-row .topic-title { color: #aaa; font-weight: 400; font-style: italic; }
-
   .person-cell { text-align: center; vertical-align: middle; padding: 6px 4px; }
-  .check-btn {
-    width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid #ccc;
-    background: #fff; cursor: pointer; font-size: 14px; font-weight: 700;
-    display: inline-flex; align-items: center; justify-content: center;
-    transition: all 0.15s; color: #aaa; user-select: none;
-  }
+  .check-btn { width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid #ccc; background: #fff; cursor: pointer; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; transition: all 0.15s; color: #aaa; user-select: none; }
   .check-btn:hover { border-color: #888; background: #f0f2f8; }
   .check-btn.checked { border-color: transparent; color: #fff; }
   .check-btn.checked.p0 { background: #1D9E75; }
@@ -70,21 +55,23 @@
   .check-btn.checked.p4 { background: #D4537E; }
   .check-btn.checked.p5 { background: #BA7517; }
   .check-btn.conflict { outline: 2px solid #e24b4a; outline-offset: 1px; }
-  .check-btn.disabled { opacity: 0.2; cursor: default; pointer-events: none; }
-
+  .check-btn.disabled { opacity: 0.25; cursor: default; pointer-events: none; }
   .legend { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-left: auto; }
   .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #555; }
   .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
-
   .toast { position: fixed; bottom: 24px; right: 24px; background: #1a2744; color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 12px; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 999; }
   .toast.show { opacity: 1; }
+  .loading-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(245,246,250,0.85); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 100; gap: 12px; }
+  .spinner { width: 32px; height: 32px; border: 3px solid #dde0ea; border-top-color: #1a2744; border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-overlay p { font-size: 13px; color: #555; }
 </style>
 </head>
 <body>
 
 <div class="header">
   <h1>Transition-AI 2026 — Session Coverage Tracker</h1>
-  <p>InterContinental San Francisco &nbsp;·&nbsp; April 13–14, 2026 &nbsp;·&nbsp; Syncs live to Google Sheets</p>
+  <p>InterContinental San Francisco &nbsp;·&nbsp; April 13–14, 2026 &nbsp;·&nbsp; Syncs live for your whole team</p>
 </div>
 
 <div class="toolbar">
@@ -115,7 +102,7 @@
 <div class="summary" id="summary"></div>
 
 <div class="table-wrap">
-  <table id="main-table">
+  <table>
     <thead>
       <tr>
         <th style="text-align:left">Time</th>
@@ -129,11 +116,15 @@
 
 <div class="toast" id="toast"></div>
 
+<div class="loading-overlay" id="loading-overlay">
+  <div class="spinner"></div>
+  <p>Loading sessions from Google Sheets...</p>
+</div>
+
 <script>
-const SHEET_ID = '1cTlNlTev-eir_k9Si1mj8ES3C9W7d9D8vhFh_muw05U';
-const API_KEY  = 'AIzaSyAb8RN6LHRFugoRYHjRVSt_Tvo7yMgGbYHLkRrDLZCnjNL4kI0A';
-const SHEET_NAME = 'Attendance';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz1Kx4Am3hEZeQka0fvYBfytwblO9OPA-DRcsxAEMrRjQpnmkqESdAbQ76KKJBCE_a-/exec';
 const PEOPLE = ['Hassan','Brett','Matt','Tabish','Manu','Praveen'];
+const COLORS = ['#1D9E75','#378ADD','#7F77DD','#D85A30','#D4537E','#BA7517'];
 
 const SESSIONS = [
   {day:'April 13 — Monday'},
@@ -153,7 +144,6 @@ const SESSIONS = [
   {time:'3:45 pm',  topic:'A gigawatt in 18 months: FlexGen case study on powering an AI data center', sub:'Ahren Lieth & Ken Rahn — FlexGen'},
   {time:'4:15 pm',  topic:'Orchestrating capacity: A portfolio approach to data center development', sub:'Janous (Cloverleaf), Tu (Vantage Data Centers), Tundermann (LevelTen Energy)'},
   {time:'5:00 pm',  topic:'Opening reception', skip:true},
-
   {day:'April 14 — Tuesday'},
   {time:'8:00 am',  topic:'Arrival, breakfast & networking', skip:true},
   {time:'9:00 am',  topic:'SPAN keynote', sub:'Arch Rao, Founder + CEO, SPAN'},
@@ -179,14 +169,12 @@ assignable.forEach((s,i) => { state[i] = new Array(6).fill(false); });
 
 let currentUser = null;
 let saveTimeout = null;
-let isLoading = true;
 
 function rowKey(s) { return s.time + '|' + s.topic; }
 
 function setSyncStatus(mode, label) {
-  const dot = document.getElementById('sync-dot');
+  document.getElementById('sync-dot').className = 'sync-dot ' + mode;
   const lbl = document.getElementById('sync-label');
-  dot.className = 'sync-dot ' + mode;
   lbl.textContent = label;
   lbl.style.color = mode === 'err' ? '#e24b4a' : '#888';
 }
@@ -198,17 +186,18 @@ function showToast(msg) {
   setTimeout(() => t.classList.remove('show'), 2500);
 }
 
-async function loadFromSheets() {
+function hideLoading() {
+  document.getElementById('loading-overlay').style.display = 'none';
+}
+
+async function loadFromScript() {
   setSyncStatus('syncing', 'Loading...');
   try {
-    const range = encodeURIComponent(SHEET_NAME + '!A1:Z200');
-    const url = 'https://sheets.googleapis.com/v4/spreadsheets/' + SHEET_ID + '/values/' + range + '?key=' + API_KEY;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error('API error ' + res.status);
-    const data = await res.json();
-    const rows = data.values || [];
+    const res = await fetch(SCRIPT_URL);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const rows = await res.json();
 
-    if (rows.length < 2) {
+    if (!Array.isArray(rows) || rows.length < 2) {
       await initSheet();
       return;
     }
@@ -220,115 +209,113 @@ async function loadFromSheets() {
         PEOPLE.forEach((p, pi) => {
           const colIdx = header.indexOf(p);
           if (colIdx >= 0) {
-            state[i][pi] = (sheetRow[colIdx] || '').trim().toUpperCase() === 'TRUE';
+            state[i][pi] = String(sheetRow[colIdx]).trim().toUpperCase() === 'TRUE';
           }
         });
       }
     });
 
-    setSyncStatus('ok', 'Synced');
-    isLoading = false;
+    setSyncStatus('ok', 'Synced ' + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}));
+    hideLoading();
     renderTable();
     renderSummary();
   } catch(e) {
-    setSyncStatus('err', 'Load failed — check API key & sharing');
-    console.error(e);
-    isLoading = false;
+    console.error('Load error:', e);
+    setSyncStatus('err', 'Load failed — retrying...');
+    hideLoading();
     renderTable();
+    renderSummary();
   }
 }
 
 async function initSheet() {
   const header = ['session_key', 'time', 'topic', ...PEOPLE];
-  const rows = [header];
-  assignable.forEach(s => {
-    rows.push([rowKey(s), s.time, s.topic, ...PEOPLE.map(() => 'FALSE')]);
-  });
-  await writeToSheets(rows, SHEET_NAME + '!A1');
+  const rows = [header, ...assignable.map(s => [rowKey(s), s.time, s.topic, ...PEOPLE.map(() => 'FALSE')])];
+  try {
+    await fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'init', rows: rows })
+    });
+    setSyncStatus('ok', 'Initialized');
+  } catch(e) {
+    setSyncStatus('err', 'Init failed');
+  }
   assignable.forEach((s,i) => { state[i] = new Array(6).fill(false); });
-  setSyncStatus('ok', 'Initialized');
-  isLoading = false;
+  hideLoading();
   renderTable();
   renderSummary();
 }
 
-async function writeToSheets(values, range) {
-  const url = 'https://sheets.googleapis.com/v4/spreadsheets/' + SHEET_ID + '/values/' + encodeURIComponent(range) + '?valueInputOption=RAW&key=' + API_KEY;
-  const res = await fetch(url, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ range: range, majorDimension: 'ROWS', values: values })
-  });
-  if (!res.ok) {
-    const err = await res.json();
-    throw new Error(JSON.stringify(err));
-  }
-  return res.json();
-}
-
-async function saveSessionRow(sessionIdx) {
+async function saveRow(sessionIdx) {
   const s = assignable[sessionIdx];
-  const values = [[rowKey(s), s.time, s.topic, ...state[sessionIdx].map(v => v ? 'TRUE' : 'FALSE')]];
-  const sheetRow = sessionIdx + 2;
-  const range = SHEET_NAME + '!A' + sheetRow + ':I' + sheetRow;
+  setSyncStatus('syncing', 'Saving...');
   try {
-    setSyncStatus('syncing', 'Saving...');
-    await writeToSheets(values, range);
-    setSyncStatus('ok', 'Saved ' + new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}));
+    await fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'update',
+        key: rowKey(s),
+        values: state[sessionIdx]
+      })
+    });
+    setSyncStatus('ok', 'Saved ' + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}));
   } catch(e) {
-    setSyncStatus('err', 'Save failed');
+    setSyncStatus('err', 'Save failed — try again');
     console.error(e);
   }
 }
 
-function toggle(sessionIdx, personIdx) {
+function toggle(si, pi) {
   if (currentUser === null) { showToast('Please select your name first'); return; }
-  if (personIdx !== currentUser) { showToast('You can only edit your own column'); return; }
-  state[sessionIdx][personIdx] = !state[sessionIdx][personIdx];
+  if (pi !== currentUser) { showToast('You can only edit your own column'); return; }
+  state[si][pi] = !state[si][pi];
   renderTable();
   renderSummary();
   clearTimeout(saveTimeout);
-  saveTimeout = setTimeout(() => saveSessionRow(sessionIdx), 600);
+  saveTimeout = setTimeout(() => saveRow(si), 500);
 }
 
 function renderTable() {
   const tbody = document.getElementById('tbody');
   tbody.innerHTML = '';
-  let sessionIdx = 0;
+  let si = 0;
 
   SESSIONS.forEach(s => {
     const tr = document.createElement('tr');
     if (s.day) {
-      const isDay2 = s.day.includes('14');
-      tr.className = 'day-header' + (isDay2 ? ' day2' : '');
+      tr.className = 'day-header' + (s.day.includes('14') ? ' day2' : '');
       tr.innerHTML = '<td colspan="8">' + s.day + '</td>';
-      tbody.appendChild(tr);
-      return;
+      tbody.appendChild(tr); return;
     }
     if (s.skip) {
       tr.className = 'skip-row';
       tr.innerHTML = '<td class="time-cell">' + s.time + '</td><td colspan="7"><span class="topic-title">' + s.topic + '</span></td>';
-      tbody.appendChild(tr);
-      return;
+      tbody.appendChild(tr); return;
     }
 
-    const si = sessionIdx;
-    const assignedCount = state[si].filter(Boolean).length;
+    const idx = si;
+    const assignedCount = state[idx].filter(Boolean).length;
     let html = '<td class="time-cell">' + s.time + '</td>';
     html += '<td class="topic-cell"><div class="topic-title">' + s.topic + '</div>' + (s.sub ? '<div class="topic-sub">' + s.sub + '</div>' : '') + '</td>';
+
     PEOPLE.forEach((p, pi) => {
-      const checked = state[si][pi];
+      const checked = state[idx][pi];
       const conflict = checked && assignedCount > 1;
       const isMe = pi === currentUser;
       let cls = 'check-btn';
       if (checked) cls += ' checked p' + pi;
       if (conflict) cls += ' conflict';
       if (currentUser !== null && !isMe) cls += ' disabled';
-      html += '<td class="person-cell"><button class="' + cls + '" data-si="' + si + '" data-pi="' + pi + '" title="' + p + '">' + (checked ? '✓' : '') + '</button></td>';
+      html += '<td class="person-cell"><button class="' + cls + '" data-si="' + idx + '" data-pi="' + pi + '" title="' + p + '">' + (checked ? '&#10003;' : '') + '</button></td>';
     });
+
     tr.innerHTML = html;
     tbody.appendChild(tr);
-    sessionIdx++;
+    si++;
   });
 
   document.querySelectorAll('.check-btn:not(.disabled)').forEach(btn => {
@@ -342,13 +329,8 @@ function renderSummary() {
   const uncovered = total - covered;
   const conflicts = assignable.filter((_,i) => state[i].filter(Boolean).length > 1).length;
   const pct = Math.round((covered / total) * 100);
-  const colors = ['#1D9E75','#378ADD','#7F77DD','#D85A30','#D4537E','#BA7517'];
-
-  let badgeCls = 'badge-ok';
-  if (pct < 100) badgeCls = 'badge-warn';
-  if (pct < 50) badgeCls = 'badge-danger';
-
   const counts = PEOPLE.map((p,pi) => assignable.filter((_,i) => state[i][pi]).length);
+  const badgeCls = pct === 100 ? 'badge-ok' : pct >= 50 ? 'badge-warn' : 'badge-danger';
 
   document.getElementById('summary').innerHTML =
     '<div class="stat"><div class="stat-val">' + covered + '/' + total + '</div><div class="stat-lbl">sessions covered</div></div>' +
@@ -357,7 +339,7 @@ function renderSummary() {
     '<div class="stat-divider"></div>' +
     '<div class="stat"><div class="stat-val">' + conflicts + '</div><div class="stat-lbl">double-covered</div></div>' +
     '<div class="stat-divider"></div>' +
-    PEOPLE.map((p,pi) => '<div class="stat"><div class="stat-val" style="color:' + colors[pi] + '">' + counts[pi] + '</div><div class="stat-lbl">' + p + '</div></div>').join('') +
+    PEOPLE.map((p,pi) => '<div class="stat"><div class="stat-val" style="color:' + COLORS[pi] + '">' + counts[pi] + '</div><div class="stat-lbl">' + p + '</div></div>').join('') +
     '<div class="stat-divider"></div>' +
     '<div class="stat"><span class="coverage-badge ' + badgeCls + '">' + pct + '% covered</span></div>';
 }
@@ -368,8 +350,8 @@ document.getElementById('user-select').addEventListener('change', function() {
   if (currentUser !== null) showToast('Editing as ' + PEOPLE[currentUser] + ' — click sessions to mark attendance');
 });
 
-loadFromSheets();
-setInterval(loadFromSheets, 30000);
+loadFromScript();
+setInterval(loadFromScript, 20000);
 </script>
 </body>
 </html>
