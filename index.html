@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transition-AI 2026 — Session Coverage Tracker</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; background: #f5f6fa; color: #1a1a2e; font-size: 13px; }
+
+  .header { background: #1a2744; color: #fff; padding: 16px 24px; }
+  .header h1 { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+  .header p { font-size: 12px; opacity: 0.7; }
+
+  .toolbar { background: #fff; border-bottom: 1px solid #e0e3ea; padding: 10px 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .toolbar label { font-size: 12px; color: #555; }
+  .toolbar select { font-size: 13px; padding: 5px 10px; border: 1px solid #ccc; border-radius: 6px; background: #fff; cursor: pointer; }
+  .sync-status { margin-left: auto; font-size: 11px; display: flex; align-items: center; gap: 6px; }
+  .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #ccc; }
+  .sync-dot.syncing { background: #f0a500; }
+  .sync-dot.ok { background: #1D9E75; }
+  .sync-dot.err { background: #e24b4a; }
+
+  .summary { background: #fff; padding: 10px 24px; border-bottom: 1px solid #e0e3ea; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .stat { text-align: center; min-width: 64px; }
+  .stat-val { font-size: 20px; font-weight: 700; color: #1a2744; }
+  .stat-lbl { font-size: 10px; color: #888; margin-top: 1px; }
+  .stat-divider { width: 1px; height: 36px; background: #e0e3ea; }
+  .coverage-badge { font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 600; }
+  .badge-ok { background: #e1f5ee; color: #0f6e56; }
+  .badge-warn { background: #fdf3e3; color: #854f0b; }
+  .badge-danger { background: #fcebeb; color: #a32d2d; }
+
+  .table-wrap { overflow-x: auto; padding: 0 24px 40px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 16px; min-width: 700px; }
+
+  .day-header td { background: #1a2744; color: #fff; font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; padding: 8px 10px; }
+  .day-header.day2 td { background: #0f6e56; }
+
+  thead th { background: #f0f2f8; font-size: 11px; font-weight: 700; color: #444; text-align: center; padding: 7px 6px; border: 1px solid #dde0ea; position: sticky; top: 0; z-index: 1; }
+  thead th:nth-child(1) { text-align: left; width: 68px; }
+  thead th:nth-child(2) { text-align: left; width: 260px; }
+
+  tbody tr { border-bottom: 1px solid #eef0f5; }
+  tbody tr:hover td { background: #f7f8fc; }
+
+  td { padding: 8px 10px; border: 1px solid #eef0f5; vertical-align: top; }
+  .time-cell { font-size: 11px; color: #888; white-space: nowrap; vertical-align: middle; }
+  .topic-cell { vertical-align: top; }
+  .topic-title { font-weight: 600; font-size: 13px; color: #1a2744; line-height: 1.4; }
+  .topic-sub { font-size: 11px; color: #777; margin-top: 3px; line-height: 1.4; }
+
+  .skip-row td { background: #f8f8f8; }
+  .skip-row .time-cell { color: #aaa; }
+  .skip-row .topic-title { color: #aaa; font-weight: 400; font-style: italic; }
+
+  .person-cell { text-align: center; vertical-align: middle; padding: 6px 4px; }
+  .check-btn {
+    width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid #ccc;
+    background: #fff; cursor: pointer; font-size: 14px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: all 0.15s; color: #aaa; user-select: none;
+  }
+  .check-btn:hover { border-color: #888; background: #f0f2f8; }
+  .check-btn.checked { border-color: transparent; color: #fff; }
+  .check-btn.checked.p0 { background: #1D9E75; }
+  .check-btn.checked.p1 { background: #378ADD; }
+  .check-btn.checked.p2 { background: #7F77DD; }
+  .check-btn.checked.p3 { background: #D85A30; }
+  .check-btn.checked.p4 { background: #D4537E; }
+  .check-btn.checked.p5 { background: #BA7517; }
+  .check-btn.conflict { outline: 2px solid #e24b4a; outline-offset: 1px; }
+  .check-btn.disabled { opacity: 0.2; cursor: default; pointer-events: none; }
+
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-left: auto; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #555; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+  .toast { position: fixed; bottom: 24px; right: 24px; background: #1a2744; color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 12px; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 999; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Transition-AI 2026 — Session Coverage Tracker</h1>
+  <p>InterContinental San Francisco &nbsp;·&nbsp; April 13–14, 2026 &nbsp;·&nbsp; Syncs live to Google Sheets</p>
+</div>
+
+<div class="toolbar">
+  <label>You are:</label>
+  <select id="user-select">
+    <option value="">— select your name —</option>
+    <option value="0">Hassan</option>
+    <option value="1">Brett</option>
+    <option value="2">Matt</option>
+    <option value="3">Tabish</option>
+    <option value="4">Manu</option>
+    <option value="5">Praveen</option>
+  </select>
+  <div class="legend">
+    <span class="legend-item"><span class="legend-dot" style="background:#1D9E75"></span>Hassan</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#378ADD"></span>Brett</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#7F77DD"></span>Matt</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#D85A30"></span>Tabish</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#D4537E"></span>Manu</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#BA7517"></span>Praveen</span>
+  </div>
+  <div class="sync-status">
+    <div class="sync-dot" id="sync-dot"></div>
+    <span id="sync-label" style="color:#888">Loading...</span>
+  </div>
+</div>
+
+<div class="summary" id="summary"></div>
+
+<div class="table-wrap">
+  <table id="main-table">
+    <thead>
+      <tr>
+        <th style="text-align:left">Time</th>
+        <th style="text-align:left">Session</th>
+        <th>Hassan</th><th>Brett</th><th>Matt</th><th>Tabish</th><th>Manu</th><th>Praveen</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SHEET_ID = '1cTlNlTev-eir_k9Si1mj8ES3C9W7d9D8vhFh_muw05U';
+const API_KEY  = 'AIzaSyAb8RN6LHRFugoRYHjRVSt_Tvo7yMgGbYHLkRrDLZCnjNL4kI0A';
+const SHEET_NAME = 'Attendance';
+const PEOPLE = ['Hassan','Brett','Matt','Tabish','Manu','Praveen'];
+
+const SESSIONS = [
+  {day:'April 13 — Monday'},
+  {time:'8:00 am',  topic:'Arrival, breakfast & networking', skip:true},
+  {time:'9:00 am',  topic:'Welcome from Scott & Stephen', sub:'Latitude Media co-founders open Transition-AI 2026'},
+  {time:'9:10 am',  topic:'The AI-energy nexus in 10 charts', sub:'Nat Bullard (Halcyon) — load forecasts, drivers & blockers'},
+  {time:'9:30 am',  topic:'A blueprint for building digital & energy infrastructure at scale', sub:'Holly Adams (Beale), Ian Black (Digital Realty), Josephine Tucker (JLL)'},
+  {time:'10:15 am', topic:'Will the speed-to-power imperative finally give us flexibility in practice?', sub:'Hirschboeck (impactECI), Bladen (Verrus), Gardner-Kittrell (Dominion), RJ Johnson (Form Energy)'},
+  {time:'10:45 am', topic:'Break', skip:true},
+  {time:'11:15 am', topic:'In the AI era, are our power markets fit for purpose?', sub:'Greenberg (Wilson Sonsini), Guernsey (Voltus), Sharma Frank (Emerald AI), Whitney (Meguire Whitney)'},
+  {time:'12:00 pm', topic:'Finding the investment white space in the AI-energy nexus', sub:'Ako-Asare (Decarbonization Partners), Clasen (Prelude Ventures), Xu (Lowercarbon Capital)'},
+  {time:'12:30 pm', topic:'Lunch', skip:true},
+  {time:'1:30 pm',  topic:'Catalyst with Shayle Kann: Live at Transition-AI 2026', sub:'Live podcast — Amin Vahdat, Chief Technologist AI Infrastructure, Google'},
+  {time:'2:15 pm',  topic:'Speed to power on site: Real tradeoffs of behind-the-meter generation & storage', sub:'Andrus (Joule), Clark (ENGIE North America), Hade (Brightfield Infrastructure)'},
+  {time:'2:45 pm',  topic:'Break', skip:true},
+  {time:'3:15 pm',  topic:'Energy parks and grid headroom: The next development model for AI load growth', sub:'McKinven (Geronimo Power), Messercola (EDF Power Solutions), Patria (Charles River Associates)'},
+  {time:'3:45 pm',  topic:'A gigawatt in 18 months: FlexGen case study on powering an AI data center', sub:'Ahren Lieth & Ken Rahn — FlexGen'},
+  {time:'4:15 pm',  topic:'Orchestrating capacity: A portfolio approach to data center development', sub:'Janous (Cloverleaf), Tu (Vantage Data Centers), Tundermann (LevelTen Energy)'},
+  {time:'5:00 pm',  topic:'Opening reception', skip:true},
+
+  {day:'April 14 — Tuesday'},
+  {time:'8:00 am',  topic:'Arrival, breakfast & networking', skip:true},
+  {time:'9:00 am',  topic:'SPAN keynote', sub:'Arch Rao, Founder + CEO, SPAN'},
+  {time:'9:30 am',  topic:'In the AI data center market, affordability is a hard won battle', sub:'Charles Hua (PowerLines) — power costs, rate design & cost allocation'},
+  {time:'9:50 am',  topic:'Earning the license to scale: Data centers and community acceptance', sub:'Christian Belady (DigitalBridge) — sustainability & community friction'},
+  {time:'10:10 am', topic:'The fastest path to new capacity: How to leverage the grid we have now', sub:'Bookstein (GridCARE), Crahan (Tapestry/Alphabet), Izzi (PG&E)'},
+  {time:'10:40 am', topic:'Break', skip:true},
+  {time:'11:10 am', topic:'CPower case study: Turning data centers into grid assets', sub:'Chernis (CPower), Davidoff (Bentaus)'},
+  {time:'11:40 am', topic:'Open Circuit: Live at Transition-AI 2026', sub:'Live podcast — Caroline Golin (NRG), Jigar Shah (Multiplier) with Stephen Lacey'},
+  {time:'12:30 pm', topic:'Lunch', skip:true},
+  {time:'1:30 pm',  topic:'The impact of AI data center development on power markets across the U.S.', sub:'Oliver Kerr, Managing Director, Aurora Energy Research'},
+  {time:'1:50 pm',  topic:'BESS and the grid: How storage can address scale & affordability', sub:'de Azevedo (ON.energy), Jones (Tesla/Megapack), Kalbag (AES), Tolnar (Shoals)'},
+  {time:'2:30 pm',  topic:'Delivering clean capacity on AI timelines', sub:'Foster (McCarthy Building), Goel (Nextpower), Woody (Clearway Energy Group)'},
+  {time:'3:00 pm',  topic:'Break', skip:true},
+  {time:'3:30 pm',  topic:'The control layer: Leveraging flexibility to unlock capacity and utilization', sub:'Bielas (SE Ventures), Kar (Hammerhead AI), Naseri (LōD Technologies)'},
+  {time:'4:00 pm',  topic:'Harvesting capacity: VPPs, demand-side solutions & flexible loads', sub:'Atkinson (Camus), Brown (Renew Home), Gokhale (Google), Portilla (PG&E)'},
+  {time:'5:00 pm',  topic:'Closing reception', skip:true},
+];
+
+const assignable = SESSIONS.filter(s => s.time && !s.skip);
+const state = {};
+assignable.forEach((s,i) => { state[i] = new Array(6).fill(false); });
+
+let currentUser = null;
+let saveTimeout = null;
+let isLoading = true;
+
+function rowKey(s) { return s.time + '|' + s.topic; }
+
+function setSyncStatus(mode, label) {
+  const dot = document.getElementById('sync-dot');
+  const lbl = document.getElementById('sync-label');
+  dot.className = 'sync-dot ' + mode;
+  lbl.textContent = label;
+  lbl.style.color = mode === 'err' ? '#e24b4a' : '#888';
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+async function loadFromSheets() {
+  setSyncStatus('syncing', 'Loading...');
+  try {
+    const range = encodeURIComponent(SHEET_NAME + '!A1:Z200');
+    const url = 'https://sheets.googleapis.com/v4/spreadsheets/' + SHEET_ID + '/values/' + range + '?key=' + API_KEY;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('API error ' + res.status);
+    const data = await res.json();
+    const rows = data.values || [];
+
+    if (rows.length < 2) {
+      await initSheet();
+      return;
+    }
+
+    const header = rows[0];
+    assignable.forEach((s, i) => {
+      const sheetRow = rows.find(r => r[0] === rowKey(s));
+      if (sheetRow) {
+        PEOPLE.forEach((p, pi) => {
+          const colIdx = header.indexOf(p);
+          if (colIdx >= 0) {
+            state[i][pi] = (sheetRow[colIdx] || '').trim().toUpperCase() === 'TRUE';
+          }
+        });
+      }
+    });
+
+    setSyncStatus('ok', 'Synced');
+    isLoading = false;
+    renderTable();
+    renderSummary();
+  } catch(e) {
+    setSyncStatus('err', 'Load failed — check API key & sharing');
+    console.error(e);
+    isLoading = false;
+    renderTable();
+  }
+}
+
+async function initSheet() {
+  const header = ['session_key', 'time', 'topic', ...PEOPLE];
+  const rows = [header];
+  assignable.forEach(s => {
+    rows.push([rowKey(s), s.time, s.topic, ...PEOPLE.map(() => 'FALSE')]);
+  });
+  await writeToSheets(rows, SHEET_NAME + '!A1');
+  assignable.forEach((s,i) => { state[i] = new Array(6).fill(false); });
+  setSyncStatus('ok', 'Initialized');
+  isLoading = false;
+  renderTable();
+  renderSummary();
+}
+
+async function writeToSheets(values, range) {
+  const url = 'https://sheets.googleapis.com/v4/spreadsheets/' + SHEET_ID + '/values/' + encodeURIComponent(range) + '?valueInputOption=RAW&key=' + API_KEY;
+  const res = await fetch(url, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ range: range, majorDimension: 'ROWS', values: values })
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(JSON.stringify(err));
+  }
+  return res.json();
+}
+
+async function saveSessionRow(sessionIdx) {
+  const s = assignable[sessionIdx];
+  const values = [[rowKey(s), s.time, s.topic, ...state[sessionIdx].map(v => v ? 'TRUE' : 'FALSE')]];
+  const sheetRow = sessionIdx + 2;
+  const range = SHEET_NAME + '!A' + sheetRow + ':I' + sheetRow;
+  try {
+    setSyncStatus('syncing', 'Saving...');
+    await writeToSheets(values, range);
+    setSyncStatus('ok', 'Saved ' + new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}));
+  } catch(e) {
+    setSyncStatus('err', 'Save failed');
+    console.error(e);
+  }
+}
+
+function toggle(sessionIdx, personIdx) {
+  if (currentUser === null) { showToast('Please select your name first'); return; }
+  if (personIdx !== currentUser) { showToast('You can only edit your own column'); return; }
+  state[sessionIdx][personIdx] = !state[sessionIdx][personIdx];
+  renderTable();
+  renderSummary();
+  clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(() => saveSessionRow(sessionIdx), 600);
+}
+
+function renderTable() {
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = '';
+  let sessionIdx = 0;
+
+  SESSIONS.forEach(s => {
+    const tr = document.createElement('tr');
+    if (s.day) {
+      const isDay2 = s.day.includes('14');
+      tr.className = 'day-header' + (isDay2 ? ' day2' : '');
+      tr.innerHTML = '<td colspan="8">' + s.day + '</td>';
+      tbody.appendChild(tr);
+      return;
+    }
+    if (s.skip) {
+      tr.className = 'skip-row';
+      tr.innerHTML = '<td class="time-cell">' + s.time + '</td><td colspan="7"><span class="topic-title">' + s.topic + '</span></td>';
+      tbody.appendChild(tr);
+      return;
+    }
+
+    const si = sessionIdx;
+    const assignedCount = state[si].filter(Boolean).length;
+    let html = '<td class="time-cell">' + s.time + '</td>';
+    html += '<td class="topic-cell"><div class="topic-title">' + s.topic + '</div>' + (s.sub ? '<div class="topic-sub">' + s.sub + '</div>' : '') + '</td>';
+    PEOPLE.forEach((p, pi) => {
+      const checked = state[si][pi];
+      const conflict = checked && assignedCount > 1;
+      const isMe = pi === currentUser;
+      let cls = 'check-btn';
+      if (checked) cls += ' checked p' + pi;
+      if (conflict) cls += ' conflict';
+      if (currentUser !== null && !isMe) cls += ' disabled';
+      html += '<td class="person-cell"><button class="' + cls + '" data-si="' + si + '" data-pi="' + pi + '" title="' + p + '">' + (checked ? '✓' : '') + '</button></td>';
+    });
+    tr.innerHTML = html;
+    tbody.appendChild(tr);
+    sessionIdx++;
+  });
+
+  document.querySelectorAll('.check-btn:not(.disabled)').forEach(btn => {
+    btn.addEventListener('click', () => toggle(+btn.dataset.si, +btn.dataset.pi));
+  });
+}
+
+function renderSummary() {
+  const total = assignable.length;
+  const covered = assignable.filter((_,i) => state[i].some(Boolean)).length;
+  const uncovered = total - covered;
+  const conflicts = assignable.filter((_,i) => state[i].filter(Boolean).length > 1).length;
+  const pct = Math.round((covered / total) * 100);
+  const colors = ['#1D9E75','#378ADD','#7F77DD','#D85A30','#D4537E','#BA7517'];
+
+  let badgeCls = 'badge-ok';
+  if (pct < 100) badgeCls = 'badge-warn';
+  if (pct < 50) badgeCls = 'badge-danger';
+
+  const counts = PEOPLE.map((p,pi) => assignable.filter((_,i) => state[i][pi]).length);
+
+  document.getElementById('summary').innerHTML =
+    '<div class="stat"><div class="stat-val">' + covered + '/' + total + '</div><div class="stat-lbl">sessions covered</div></div>' +
+    '<div class="stat-divider"></div>' +
+    '<div class="stat"><div class="stat-val">' + uncovered + '</div><div class="stat-lbl">uncovered</div></div>' +
+    '<div class="stat-divider"></div>' +
+    '<div class="stat"><div class="stat-val">' + conflicts + '</div><div class="stat-lbl">double-covered</div></div>' +
+    '<div class="stat-divider"></div>' +
+    PEOPLE.map((p,pi) => '<div class="stat"><div class="stat-val" style="color:' + colors[pi] + '">' + counts[pi] + '</div><div class="stat-lbl">' + p + '</div></div>').join('') +
+    '<div class="stat-divider"></div>' +
+    '<div class="stat"><span class="coverage-badge ' + badgeCls + '">' + pct + '% covered</span></div>';
+}
+
+document.getElementById('user-select').addEventListener('change', function() {
+  currentUser = this.value === '' ? null : parseInt(this.value);
+  renderTable();
+  if (currentUser !== null) showToast('Editing as ' + PEOPLE[currentUser] + ' — click sessions to mark attendance');
+});
+
+loadFromSheets();
+setInterval(loadFromSheets, 30000);
+</script>
+</body>
+</html>
