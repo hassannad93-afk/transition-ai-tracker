@@ -189,13 +189,32 @@ function hideLoading() {
   document.getElementById('loading-overlay').style.display = 'none';
 }
 
+function jsonp(url) {
+  return new Promise((resolve, reject) => {
+    const cb = 'cb_' + Date.now();
+    const script = document.createElement('script');
+    const timeout = setTimeout(() => {
+      delete window[cb];
+      document.body.removeChild(script);
+      reject(new Error('Timeout'));
+    }, 10000);
+    window[cb] = function(data) {
+      clearTimeout(timeout);
+      delete window[cb];
+      document.body.removeChild(script);
+      resolve(data);
+    };
+    script.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cb;
+    script.onerror = () => { clearTimeout(timeout); reject(new Error('Script error')); };
+    document.body.appendChild(script);
+  });
+}
+
 async function loadFromScript() {
   setSyncStatus('syncing', 'Loading...');
   try {
-    const res = await fetch(SCRIPT_URL);
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const rows = await res.json();
-    if (!Array.isArray(rows) || rows.length < 2) {
+    const rows = await jsonp(SCRIPT_URL);
+    if (!Array.isArray(rows) || rows.length < 2 || (rows.length === 1 && rows[0][0] === '')) {
       await initSheet();
       return;
     }
@@ -234,14 +253,14 @@ async function initSheet() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'init', rows: rows })
     });
-    setSyncStatus('ok', 'Initialized');
+    setSyncStatus('ok', 'Sheet initialized — reloading...');
+    setTimeout(loadFromScript, 3000);
   } catch(e) {
     setSyncStatus('err', 'Init failed');
+    hideLoading();
+    renderTable();
+    renderSummary();
   }
-  assignable.forEach((s,i) => { state[i] = new Array(6).fill(false); });
-  hideLoading();
-  renderTable();
-  renderSummary();
 }
 
 async function saveRow(sessionIdx) {
@@ -261,7 +280,6 @@ async function saveRow(sessionIdx) {
     setSyncStatus('ok', 'Saved ' + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}));
   } catch(e) {
     setSyncStatus('err', 'Save failed — try again');
-    console.error(e);
   }
 }
 
