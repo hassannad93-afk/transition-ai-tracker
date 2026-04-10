@@ -122,7 +122,7 @@
 </div>
 
 <script>
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz1Kx4Am3hEZeQka0fvYBfytwblO9OPA-DRcsxAEMrRjQpnmkqESdAbQ76KKJBCE_a-/exec';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxolJAwfaekjbXvNwZz0BDz_joHKp6GLC6AO7j4mWpdzvanVXGQyWlChg12ccjIulBP/exec';
 const PEOPLE = ['Hassan','Brett','Matt','Tabish','Manu','Praveen'];
 const COLORS = ['#1D9E75','#378ADD','#7F77DD','#D85A30','#D4537E','#BA7517'];
 
@@ -166,7 +166,6 @@ const SESSIONS = [
 const assignable = SESSIONS.filter(s => s.time && !s.skip);
 const state = {};
 assignable.forEach((s,i) => { state[i] = new Array(6).fill(false); });
-
 let currentUser = null;
 let saveTimeout = null;
 
@@ -196,12 +195,10 @@ async function loadFromScript() {
     const res = await fetch(SCRIPT_URL);
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const rows = await res.json();
-
     if (!Array.isArray(rows) || rows.length < 2) {
       await initSheet();
       return;
     }
-
     const header = rows[0];
     assignable.forEach((s, i) => {
       const sheetRow = rows.find(r => r[0] === rowKey(s));
@@ -214,7 +211,6 @@ async function loadFromScript() {
         });
       }
     });
-
     setSyncStatus('ok', 'Synced ' + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}));
     hideLoading();
     renderTable();
@@ -283,7 +279,6 @@ function renderTable() {
   const tbody = document.getElementById('tbody');
   tbody.innerHTML = '';
   let si = 0;
-
   SESSIONS.forEach(s => {
     const tr = document.createElement('tr');
     if (s.day) {
@@ -296,12 +291,10 @@ function renderTable() {
       tr.innerHTML = '<td class="time-cell">' + s.time + '</td><td colspan="7"><span class="topic-title">' + s.topic + '</span></td>';
       tbody.appendChild(tr); return;
     }
-
     const idx = si;
     const assignedCount = state[idx].filter(Boolean).length;
     let html = '<td class="time-cell">' + s.time + '</td>';
     html += '<td class="topic-cell"><div class="topic-title">' + s.topic + '</div>' + (s.sub ? '<div class="topic-sub">' + s.sub + '</div>' : '') + '</td>';
-
     PEOPLE.forEach((p, pi) => {
       const checked = state[idx][pi];
       const conflict = checked && assignedCount > 1;
@@ -312,12 +305,10 @@ function renderTable() {
       if (currentUser !== null && !isMe) cls += ' disabled';
       html += '<td class="person-cell"><button class="' + cls + '" data-si="' + idx + '" data-pi="' + pi + '" title="' + p + '">' + (checked ? '&#10003;' : '') + '</button></td>';
     });
-
     tr.innerHTML = html;
     tbody.appendChild(tr);
     si++;
   });
-
   document.querySelectorAll('.check-btn:not(.disabled)').forEach(btn => {
     btn.addEventListener('click', () => toggle(+btn.dataset.si, +btn.dataset.pi));
   });
@@ -331,7 +322,6 @@ function renderSummary() {
   const pct = Math.round((covered / total) * 100);
   const counts = PEOPLE.map((p,pi) => assignable.filter((_,i) => state[i][pi]).length);
   const badgeCls = pct === 100 ? 'badge-ok' : pct >= 50 ? 'badge-warn' : 'badge-danger';
-
   document.getElementById('summary').innerHTML =
     '<div class="stat"><div class="stat-val">' + covered + '/' + total + '</div><div class="stat-lbl">sessions covered</div></div>' +
     '<div class="stat-divider"></div>' +
